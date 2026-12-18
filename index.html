@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f0a">
+<title>Algoritma Terminal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0f0a;color:#d6ffe0;font-family:"Courier New",monospace;padding:12px;padding-top:max(12px,env(safe-area-inset-top))}
+.app{max-width:640px;margin:0 auto}
+header{border:1px solid #1f4d2b;border-radius:10px;padding:12px;background:#0f1a11}
+h1{margin:0;font-size:20px;color:#33ff66;letter-spacing:1px}
+.sub{margin:2px 0 10px;font-size:12px;color:#7fbf8f}
+.id{display:flex;gap:16px;flex-wrap:wrap;font-size:12px}
+.id span{display:block;color:#7fbf8f;font-size:10px}
+.id b{color:#fff}
+nav{display:flex;gap:8px;margin:12px 0}
+nav button{flex:1;padding:12px;background:#0f1a11;color:#7fbf8f;border:1px solid #1f4d2b;border-radius:8px;font:inherit;font-weight:bold}
+nav button.on{background:#33ff66;color:#04210d;border-color:#33ff66}
+section{display:none;border:1px solid #1f4d2b;border-radius:10px;padding:12px;background:#0f1a11}
+section.on{display:block}
+h2{margin:0 0 10px;font-size:16px;color:#33ff66}
+label{display:block;font-size:12px;color:#7fbf8f;margin:8px 0 4px}
+input{width:100%;padding:10px;background:#050805;color:#d6ffe0;border:1px solid #2a6b3b;border-radius:6px;font:inherit;font-size:16px}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.btn{margin-top:10px;width:100%;padding:12px;background:#33ff66;color:#04210d;border:0;border-radius:8px;font:inherit;font-weight:bold}
+.btn.alt{background:#1f4d2b;color:#d6ffe0}
+.grid{display:grid;gap:6px;margin-top:8px}
+.grid input{padding:8px;text-align:center}
+.err{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:8px}
+pre{margin:10px 0 0;padding:10px;background:#050805;border:1px solid #1f4d2b;border-radius:6px;white-space:pre-wrap;word-break:break-word;font-size:12.5px;line-height:1.45;color:#33ff66}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+th,td{padding:6px 4px;border-bottom:1px solid #1f4d2b;text-align:left}
+th{color:#7fbf8f}
+td button{background:#5a1f1f;color:#fff;border:0;border-radius:4px;padding:4px 8px;font:inherit}
+.total{margin-top:8px;font-weight:bold;color:#fff}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>&gt;_ ALGORITMA TERMINAL</h1>
+  <p class="sub">Perhitungan array dan sistem kasir sederhana</p>
+  <div class="id">
+    <div><span>NAMA MAHASISWA</span><b>M. Dinmas Angga P</b></div>
+    <div><span>NIM</span><b>261011401497</b></div>
+  </div>
+</header>
+
+<nav>
+  <button class="on" data-t="matrix">01 MATRIKS</button>
+  <button data-t="cashier">02 KASIR</button>
+</nav>
+
+<section id="matrix" class="on">
+  <h2>Analisis Nilai Matriks / Array</h2>
+  <div class="row">
+    <div><label>Jumlah baris (1-5)</label><input id="rows" inputmode="numeric" value="2"></div>
+    <div><label>Jumlah kolom (1-5)</label><input id="cols" inputmode="numeric" value="2"></div>
+  </div>
+  <button class="btn alt" id="build">Buat Matriks</button>
+  <div id="grid" class="grid"></div>
+  <button class="btn hide" id="calc">Hitung</button>
+  <div class="err" id="merr"></div>
+  <pre id="mout" class="hide"></pre>
+</section>
+
+<section id="cashier">
+  <h2>Sistem Kasir Sederhana</h2>
+  <label>Nama item</label><input id="nm" placeholder="Buku Catatan">
+  <div class="row">
+    <div><label>Harga (Rp)</label><input id="hg" inputmode="numeric" placeholder="15000"></div>
+    <div><label>Qty</label><input id="qt" inputmode="numeric" placeholder="2"></div>
+  </div>
+  <button class="btn" id="add">Tambah Item</button>
+  <div class="err" id="cerr"></div>
+  <table id="tbl" class="hide"><thead><tr><th>No</th><th>Item</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead><tbody></tbody></table>
+  <div class="total" id="tot"></div>
+  <label>Uang dibayar (Rp)</label><input id="pay" inputmode="numeric">
+  <button class="btn alt" id="checkout">Proses Pembayaran &amp; Cetak Struk</button>
+  <pre id="struk" class="hide"></pre>
+</section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp' + n.toLocaleString('id-ID');
+const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(2);
+const isInt = s => /^\d+$/.test(s.trim());
+
+// Tab
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button, section').forEach(e => e.classList.remove('on'));
+  b.classList.add('on'); $(b.dataset.t).classList.add('on');
+});
+
+// ===== SOAL 1: matriks (array 2 dimensi) =====
+let R = 0, C = 0;
+$('build').onclick = () => {
+  $('merr').textContent = ''; $('mout').classList.add('hide');
+  const r = $('rows').value, c = $('cols').value;
+  if (!isInt(r) || !isInt(c)) { $('merr').textContent = 'Baris dan kolom harus berupa angka bulat.'; return; }
+  R = +r; C = +c;
+  if (R < 1 || R > 5 || C < 1 || C > 5) { $('merr').textContent = 'Baris dan kolom harus antara 1 dan 5.'; return; }
+  const g = $('grid');
+  g.style.gridTemplateColumns = `repeat(${C},1fr)`;
+  g.innerHTML = '';
+  for (let i = 0; i < R; i++)
+    for (let j = 0; j < C; j++) {
+      const inp = document.createElement('input');
+      inp.inputMode = 'decimal'; inp.placeholder = `[${i}][${j}]`;
+      inp.dataset.i = i; inp.dataset.j = j;
+      g.appendChild(inp);
+    }
+  $('calc').classList.remove('hide');
+};
+$('calc').onclick = () => {
+  $('merr').textContent = '';
+  const m = [];
+  for (let i = 0; i < R; i++) m[i] = [];
+  const cells = document.querySelectorAll('#grid input');
+  for (const el of cells) {
+    const s = el.value.trim().replace(',', '.');
+    if (s === '' || isNaN(Number(s))) {
+      $('merr').textContent = `Elemen [${el.dataset.i}][${el.dataset.j}] harus berupa angka.`;
+      el.focus(); return;
+    }
+    m[el.dataset.i][el.dataset.j] = Number(s);
+  }
+  let total = 0, max = m[0][0], min = m[0][0];
+  for (let i = 0; i < R; i++)
+    for (let j = 0; j < C; j++) {
+      total += m[i][j];
+      if (m[i][j] > max) max = m[i][j];
+      if (m[i][j] < min) min = m[i][j];
+    }
+  const rata = total / (R * C);
+  let t = '=== APLIKASI ANALISIS NILAI MATRIK / ARRAY (CLI) ===\n';
+  t += `Masukkan jumlah baris (1-5): ${R}\nMasukkan jumlah kolom (1-5): ${C}\n`;
+  for (let i = 0; i < R; i++) {
+    t += m[i].map((v, j) => `Input elemen [${i}][${j}]: ${fmt(v)}`).join(' | ') + '\n';
+  }
+  t += `Total = ${fmt(total)} | Rata-rata = ${rata.toFixed(2)} | Nilai Maksimum = ${fmt(max)} | Nilai Minimum = ${fmt(min)}`;
+  $('mout').textContent = t; $('mout').classList.remove('hide');
+};
+
+// ===== SOAL 2: kasir (array paralel) =====
+let nama = [], harga = [], qty = [];
+const totalNow = () => { let t = 0; for (let i = 0; i < nama.length; i++) t += harga[i] * qty[i]; return t; };
+function render() {
+  const tb = $('tbl').querySelector('tbody');
+  tb.innerHTML = '';
+  nama.forEach((n, i) => {
+    const tr = document.createElement('tr');
+    [i + 1, n, qty[i], rp(harga[i] * qty[i])].forEach(v => {
+      const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+    });
+    const td = document.createElement('td');
+    const b = document.createElement('button'); b.textContent = 'x';
+    b.onclick = () => { nama.splice(i, 1); harga.splice(i, 1); qty.splice(i, 1); render(); };
+    td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+  });
+  $('tbl').classList.toggle('hide', nama.length === 0);
+  $('tot').textContent = nama.length ? 'Total Bayar: ' + rp(totalNow()) : 'Daftar belanja masih kosong.';
+}
+$('add').onclick = () => {
+  $('cerr').textContent = '';
+  const n = $('nm').value.trim(), h = $('hg').value, q = $('qt').value;
+  if (n === '') { $('cerr').textContent = 'Nama item tidak boleh kosong.'; return; }
+  if (!isInt(h) || +h < 1) { $('cerr').textContent = 'Harga harus angka bulat lebih dari 0.'; return; }
+  if (!isInt(q) || +q < 1) { $('cerr').textContent = 'Qty harus angka bulat lebih dari 0.'; return; }
+  nama.push(n); harga.push(+h); qty.push(+q);
+  $('nm').value = $('hg').value = $('qt').value = '';
+  $('struk').classList.add('hide');
+  render();
+};
+$('checkout').onclick = () => {
+  $('cerr').textContent = '';
+  if (nama.length === 0) { $('cerr').textContent = 'Belum ada item. Tambah item dulu.'; return; }
+  const p = $('pay').value, total = totalNow();
+  if (!isInt(p)) { $('cerr').textContent = 'Uang dibayar harus berupa angka bulat.'; return; }
+  if (+p < total) { $('cerr').textContent = `Uang kurang ${rp(total - +p)}.`; return; }
+  let t = '=========== STRUK BELANJA ===========\nNo | Item | Qty | Harga | Subtotal\n';
+  for (let i = 0; i < nama.length; i++)
+    t += `${i + 1}  | ${nama[i]} | ${qty[i]} | ${rp(harga[i])} | ${rp(harga[i] * qty[i])}\n`;
+  t += `-------------------------------------\nTOTAL   : ${rp(total)}\nBAYAR   : ${rp(+p)}\nKEMBALI : ${rp(+p - total)}\n======== TERIMA KASIH ========`;
+  $('struk').textContent = t; $('struk').classList.remove('hide');
+  nama = []; harga = []; qty = []; $('pay').value = ''; render();
+};
+render();
+</script>
+</body>
+</html>
